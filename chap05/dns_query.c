@@ -206,7 +206,14 @@ void print_dns_message(const char *message, int msg_length) {
 
             } else if (type == 16) {
                 /* TXT Record */
-                printf("TXT: '%.*s'\n", rdlen-1, p+1);
+                printf("TXT: '");
+                int j;
+                for (j = 0; j < rdlen; j += p[j] + 1) {
+                    if (j + 1 + p[j] > rdlen) {
+                        fprintf(stderr, "End of message.\n"); exit(1);}
+                    printf("%.*s", p[j], p + j + 1);
+                }
+                printf("'\n");
 
             } else if (type == 5) {
                 /* CNAME Record */
@@ -295,7 +302,7 @@ int main(int argc, char *argv[]) {
     char *p = query + 12;
     char *h = argv[1];
 
-    while(*h) {
+    while(*h && strcmp(h, ".")) {
         char *len = p;
         p++;
         if (h != argv[1]) ++h;
